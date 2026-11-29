@@ -1,0 +1,67 @@
+{
+  "name": "daylight",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/shared",
+    "functions",
+    "apps/board",
+    "scripts",
+    "kida"
+  ],
+  "scripts": {
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "npm run build -w @daylight/shared && npm run typecheck --workspaces --if-present && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "build": "npm run build -w @daylight/shared && npm run build -w functions -w @daylight/board",
+    "compat": "eslint -c eslint.compat.config.js apps/board/src packages/shared/src && stylelint \"apps/board/src/**/*.{css,svelte}\"",
+    "test:ui": "playwright test --grep @ui",
+    "test:e2e": "playwright test",
+    "seed": "node scripts/seed-emulator.ts",
+    "emulators": "firebase emulators:start",
+    "test:emulators": "firebase emulators:exec \"npm test\"",
+    "preview:lan": "npm run build && firebase emulators:start --config firebase.lan.json --project demo-daylight",
+    "pair": "node scripts/pair-board.ts",
+    "setup": "node scripts/setup.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^22.20.5",
+    "esbuild": "0.28.2",
+    "eslint": "^10.15.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-compat": "^7.0.2",
+    "eslint-plugin-svelte": "^3.24.1",
+    "firebase-tools": "^15.36.0",
+    "globals": "^17.14.0",
+    "postcss-html": "^2.0.1",
+    "prettier": "^3.10.1",
+    "prettier-plugin-svelte": "^4.1.1",
+    "stylelint": "^18.0.0",
+    "stylelint-no-unsupported-browser-features": "^8.1.2",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^5.1.0"
+  },
+  "allowScripts": {
+    "@firebase/util@1.15.3": true,
+    "@parcel/watcher@2.6.0": true,
+    "esbuild@0.28.2": true,
+    "fsevents@2.3.3": true,
+    "lmdb@3.5.6": true,
+    "msgpackr-extract@3.0.7": true,
+    "protobufjs@7.6.6": true
+  },
+  "license": "Apache-2.0",
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.14.7"
+    }
+  }
+}

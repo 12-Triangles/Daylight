@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Daylight Storage rules (T-55). Deny by default. Only a family adult's phone writes, and only
+// its own `uploads/{uid}/{id}`: an image the board can draw, under 20 MB. The `addPhoto`
+// callable (Admin SDK, bypasses these rules) optimizes it into `photos/` and deletes it. The
+// board reads `photos/` through the download-token URLs in Firestore `photos/list`, which
+// bypass rules too, so no client reads anything here.
+// Tests: storage.rules.test.ts (runs on the emulators).
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Same as firestore.rules isAdult(): a verified Google email listed in adultEmails.
+    function isAdult() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && firestore.exists(
+          /databases/(default)/documents/adultEmails/$(request.auth.token.email.lower()));
+    }
+
+    match /{all=**} {
+      allow read, write: if false;
+    }
+
+    match /uploads/{uid}/{id} {
+      allow create: if isAdult()
+        && request.auth.uid == uid
+        && id.matches('^[A-Za-z0-9_-]{1,64}$')
+        && request.resource.size < 20 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+    }
+  }
+}

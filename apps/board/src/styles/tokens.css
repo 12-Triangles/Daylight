@@ -1,0 +1,364 @@
+/* Daylight design tokens, from DESIGN.md (values match design/mocks/daylight.css).
+   Chrome 111: no nesting, no subgrid, no Popover API, no color-mix(). Nunito is self-hosted
+   from @fontsource (imported in main.ts). */
+
+:root {
+  /* neutrals */
+  --ground: #f4f5f7;
+  --surface: #fff;
+  --ink: #1f2937;
+  --ink-2: #4b5563;
+  --hairline: #e5e7eb;
+  --accent: #2563eb;
+  --on-ink: #fff;
+  --scrim: rgba(31, 41, 55, 0.55);
+  --night-dim: rgba(31, 41, 55, 0.92);
+  /* Daylight brand colors (brand/daylight/GUIDELINES.md); the rays keep their own colors */
+  --daylight-charcoal: #26282b;
+  --daylight-cream: #fbf7ee;
+  /* the screensaver's frame: Daylight charcoal with cream type in both themes */
+  --frame: var(--daylight-charcoal);
+  --on-frame: var(--daylight-cream);
+  --on-frame-2: rgba(251, 247, 238, 0.72); /* cream at secondary strength, 7.9:1 on charcoal */
+  --saver-mark: 96px;
+  --saver-ray-dim: 0.28; /* a ray still waiting its turn in the countdown */
+
+  /* person colors (fill) and 40% tints */
+  --sky: #7ccff2;
+  --sky-tint: #cbecfa;
+  --rose: #f5a3c2;
+  --rose-tint: #fbdae7;
+  --sage: #a6e39a;
+  --sage-tint: #dbf4d7;
+  --lilac: #c9b6ff;
+  --lilac-tint: #e9e2ff;
+  --peach: #ffbf8f;
+  --peach-tint: #ffe5d2;
+  --butter: #f6d96b;
+  --butter-tint: #fbf0c4;
+  --mint: #86dcc4;
+  --mint-tint: #cff1e7;
+  --family: #e3e6eb;
+  --family-tint: #f4f5f7;
+
+  /* board type scale */
+  --t-xs: 24px;
+  --t-s: 28px;
+  --t-m: 32px;
+  --t-l: 36px;
+  --t-xl: 48px;
+  --t-xxl: 64px;
+  --t-display: 128px; /* kitchen timers, read from across the room (T-47) */
+
+  /* phone type scale */
+  --p-xs: 16px;
+  --p-s: 18px;
+  --p-m: 20px;
+  --p-l: 24px;
+  --p-xl: 30px;
+
+  /* spacing */
+  --s-1: 8px;
+  --s-2: 16px;
+  --s-3: 24px;
+  --s-4: 32px;
+  --s-5: 40px;
+  --s-6: 48px;
+  --gutter: 28px;
+  --gap: 28px;
+  --gap-col: 12px;
+  --card-padding: 32px;
+  --hit: 64px;
+  --p-hit: 44px;
+  --phone-now-line: 3px;
+  --phone-now-radius: 2px;
+  --catalog-phone-width: 390px;
+  --row: 96px;
+  --p-row: 56px;
+  --checklist-gap: 20px;
+  --checklist-phone-gap: 12px;
+  --checklist-padding: 12px;
+  --checklist-divider: 2px;
+  --checklist-phone-divider: 1px;
+  --checklist-strike: 3px;
+  --checklist-chore-height: 128px;
+  --checklist-kid-height: 120px;
+
+  /* Buttons and phone gate actions (DESIGN.md Buttons). */
+  --btn-height: 80px;
+  --btn-inset: 36px;
+  --btn-gap: 12px;
+  --p-btn-height: 48px;
+  --stepper-value-width: 180px;
+  --stepper-timer-value-width: 240px;
+  --checkbox-ring: 4px;
+  --checkbox-phone-ring: 2.5px;
+  --checkbox-phone-size: 28px;
+  --checkbox-kid-size: 80px;
+  --checkbox-kid-icon: 44px;
+  --lag-height: 56px;
+  --lag-inset: 22px;
+  --weather-gap: 10px;
+  --phone-top-height: 56px;
+  --phone-top-inset: 4px;
+  --phone-tab-gap: 2px;
+  --phone-tab-height: 52px;
+  --phone-tab-icon: 26px;
+  --phone-tab-count: 22px;
+  --avatar-size: 56px;
+  --avatar-small: 44px;
+  --avatar-large: 72px;
+  --avatar-kid: 120px;
+  --meal-week-height: 1000px;
+  --meal-week-row-height: 136px;
+  --meal-week-slot-width: 160px;
+  --meal-cell-padding: 14px;
+  --meal-add-disabled-opacity: 0.4;
+  --recipe-column-gap: 56px;
+  --recipe-column-tracks: minmax(0, 2fr) minmax(0, 3fr);
+  --calendar-time-gutter: 88px;
+  --calendar-line: 2px;
+  --calendar-chip-inset: 6px;
+  --calendar-allday-height: 84px;
+  --calendar-allday-label-top: 26px;
+  --calendar-hour-label-inset: 14px;
+  --calendar-now-line: 4px;
+  --schedule-time-width: 120px;
+  --schedule-phone-time-width: 56px;
+  --schedule-weather-width: 360px;
+  --schedule-weather-gap: 10px;
+  --review-label-width: 160px;
+  --review-phone-label-width: 88px;
+  --review-disabled-opacity: 0.4;
+  --settings-row-height: 88px;
+  --settings-row-divider: 2px;
+  --settings-field-width: 720px;
+  --settings-pause-disabled-opacity: 0.4;
+  --settings-swatch-inner: 4px;
+  --settings-swatch-outer: 7px;
+  --settings-phone-swatch-inner: 2px;
+  --settings-phone-swatch-outer: 4px;
+  --inline-icon-align: -3px;
+  --text-card-title-space: 12px;
+  --text-group-top: 20px;
+  --text-group-bottom: 4px;
+  --ingredient-row-height: 72px;
+  --ingredient-row-divider: 2px;
+  --recipe-step-indent: 1.4em;
+  --cook-step-gap: 12px;
+  --field-action-height: 88px;
+  --list-column-gap: 56px;
+  --list-aisle-space: 12px;
+  --list-toggle-gap: 14px;
+  --list-toggle-divider: 2px;
+  --list-checked-board-max: 40%;
+  --chore-week-person-width: 200px;
+  --chore-week-cell-height: 80px;
+  --chore-week-check-size: 30px;
+  --chore-column-heading-gap: 20px;
+  --reward-disabled-opacity: 0.4;
+  --chore-icon-size: 80px;
+  --chore-icon-glyph: 42px;
+  --kid-chore-icon-size: 96px;
+  --kid-chore-icon-glyph: 56px;
+  --stars-total-gap: 10px;
+  --chore-note-gap: 14px;
+  --chore-done-inset: 18px;
+  --chore-note-rule: 2px;
+  --chore-burst-duration: 900ms;
+  --chore-burst-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --kid-dial-size: 440px;
+  --kid-dial-stroke: 40;
+  --kid-dial-tick: 250ms;
+  --kid-controls-disabled-opacity: 0.4;
+  --avatar-phone: 36px;
+  --person-pill-height: 72px;
+  --person-pill-gap: 12px;
+  --person-pill-left: var(--s-1);
+  --person-pill-right: 26px;
+  --badge-height: 44px;
+  --badge-inset: 18px;
+  --badge-compact-height: 28px;
+  --badge-compact-gap: 4px;
+  --badge-compact-inset: 10px;
+  --event-inset: 12px;
+  --event-bottom: 14px;
+  --event-tight: 6px;
+  --event-small-inset: 10px;
+  --event-pending-ring: 3px;
+  --event-phone-height: 44px;
+  --seg-inset: 6px;
+  --seg-option-height: 72px;
+  --seg-option-inset: 30px;
+  --seg-count-inset: 12px;
+  --field-board-height: 88px;
+  --field-board-ring: 3px;
+  --field-height: var(--field-board-height);
+  --field-ring: var(--field-board-ring);
+  --field-inset: var(--s-4);
+  --field-text: var(--t-m);
+  --p-field-height: 48px;
+  --p-field-ring: 2px;
+  --p-field-inset: 18px;
+  --p-form-bottom-gap: 4px;
+  --board-width: 1440px;
+  --gate-card-width: 880px;
+  --sheet-width: 640px;
+  --event-sheet-width: 1040px;
+  --event-detail-gap: 14px;
+  --sheet-inset: 56px;
+  --sheet-gap: 36px;
+  --pin-key-size: 120px;
+  --pin-dot-ring: 4px;
+  --pair-code-tracking: 0.12em;
+  --rolling-week-height: 1340px;
+  --day-padding-block: 20px;
+  --day-padding-inline: 10px;
+  --day-header-space: 14px;
+  --today-underline: 6px;
+  --event-field-row-height: var(--field-board-height);
+  --event-stepper-value-width: 400px;
+
+  /* shape and depth */
+  --r-card: 28px;
+  --r-chip: 18px;
+  --r-pill: 999px;
+  --p-r-card: 20px;
+  --p-r-chip: 14px;
+  --shadow-card: 0 4px 18px rgba(31, 41, 55, 0.06), 0 1px 3px rgba(31, 41, 55, 0.05);
+  --shadow-bar: 0 4px 14px rgba(31, 41, 55, 0.06);
+  --shadow-tabbar: 0 -4px 14px rgba(31, 41, 55, 0.06);
+  --shadow-sheet: 0 24px 64px rgba(31, 41, 55, 0.28);
+
+  /* motion tiers (DESIGN.md Motion, from Fluid Functionalism): enter, then a quicker exit.
+     fast = press, fades, focus; moderate = tabs, rows, drawers, short travel; slow = sheets
+     (its spring lives in motion.svelte.ts; CSS linear() needs Chrome 113). Only transform and
+     opacity move. */
+  --m-fast: 80ms;
+  --m-fast-exit: 60ms;
+  --m-moderate: 160ms;
+  --m-moderate-exit: 120ms;
+  --m-slow: 240ms;
+  --m-slow-exit: 160ms;
+  --photo-fade: 1200ms;
+  --night-dim-fade: 600ms;
+  --ease-enter: cubic-bezier(0.23, 1, 0.32, 1); /* no overshoot */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --press: 0.97; /* pressed scale; wide targets use --press-wide */
+  --press-wide: 0.99;
+}
+
+/* Night theme (T-31b, DESIGN.md Night theme): the same roles in the sleep window, set by the
+   shell as data-theme="night". Literal hex like the day tokens; every person fill carries the
+   light ink at 6:1 or more, and ink-secondary reads at 5:1 or more on every tint. */
+:root[data-theme='night'] {
+  --ground: #121417;
+  --surface: #1c1f24;
+  --ink: #e6e8eb;
+  --ink-2: #a7aeb8;
+  --hairline: #2e333a;
+  --accent: #7aaef9;
+  --on-ink: #121417;
+  --scrim: rgba(0, 0, 0, 0.6);
+
+  --sky: #1d5c77;
+  --sky-tint: #1d3e4e;
+  --rose: #7a3050;
+  --rose-tint: #4b283a;
+  --sage: #2d5e34;
+  --sage-tint: #253f2c;
+  --lilac: #523d88;
+  --lilac-tint: #372e56;
+  --peach: #80431b;
+  --peach-tint: #4e3120;
+  --butter: #665312;
+  --butter-tint: #41391b;
+  --mint: #1c5e50;
+  --mint-tint: #1c3f3a;
+  --family: #363c45;
+  --family-tint: #292e35;
+
+  --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-bar: 0 4px 14px rgba(0, 0, 0, 0.35);
+  --shadow-tabbar: 0 -4px 14px rgba(0, 0, 0, 0.35);
+  --shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press: 1;
+    --press-wide: 1;
+  }
+}
+
+/* Settings' "Reduce motion" (motion.svelte.ts): no transitions, keyframes or press shrink. */
+.no-motion {
+  --press: 1;
+  --press-wide: 1;
+}
+
+/* The board's screens at phone scale (T-31): inside the phone's main area the board tokens
+   take the phone values, so Calendar, Lists and Review render with the `--p-*` steps,
+   phone radii and 44px targets (DESIGN.md "the same system at a smaller scale"). The update
+   sheet mounts beside .p-main, so it takes them too. */
+.p-main,
+.phone .update-sheet {
+  --t-xs: var(--p-xs);
+  --t-s: var(--p-s);
+  --t-m: var(--p-s);
+  --t-l: var(--p-m);
+  --t-xl: var(--p-xl);
+  --t-xxl: var(--p-xl);
+  --gutter: var(--s-2);
+  --gap: 20px;
+  --card-padding: var(--s-2);
+  --hit: var(--p-hit);
+  --row: var(--p-row);
+  --checklist-gap: var(--checklist-phone-gap);
+  --checklist-padding: var(--s-1);
+  --checklist-divider: var(--checklist-phone-divider);
+  --checkbox-margin: var(--s-1);
+  --btn-height: var(--hit);
+  --btn-inset: var(--s-2);
+  --field-action-height: var(--s-6);
+  --btn-gap: 6px;
+  --stepper-gap: var(--s-1);
+  --stepper-margin-left: auto;
+  --stepper-value-width: 104px;
+  --checkbox-ring: var(--checkbox-phone-ring);
+  --checkbox-size: var(--checkbox-phone-size);
+  --checkbox-icon: var(--p-s);
+  --avatar-size: var(--avatar-phone);
+  --person-pill-height: var(--hit);
+  --person-pill-gap: var(--s-1);
+  --person-pill-left: 4px;
+  --person-pill-right: 14px;
+  --person-pill-flex: none;
+  --event-button-wrap: wrap;
+  --seg-option-height: var(--hit);
+  --seg-option-inset: 14px;
+  --seg-flex: none;
+  --seg-align: flex-start;
+  --seg-max-width: 100%;
+  --seg-overflow: auto;
+  --seg-option-wrap: nowrap;
+  --seg-field-gap: var(--s-1);
+  --seg-field-margin: auto;
+  --field-height: var(--p-field-height);
+  --field-ring: var(--p-field-ring);
+  --field-inset: var(--p-field-inset);
+  --field-text: var(--p-xs);
+  --event-field-row-height: 0;
+  --event-field-wrap: wrap;
+  --event-field-gap: var(--s-1);
+  --event-field-label-flex: 1 1 100%;
+  --event-field-max-width: 100%;
+  --event-field-people-align: flex-start;
+  --event-field-people-gap: var(--s-1);
+  --event-field-people-overflow: auto;
+  --event-stepper-flex: 1;
+  --event-stepper-min-width: 0;
+  --event-stepper-value-width: 0;
+  --r-card: var(--p-r-card);
+  --r-chip: var(--p-r-chip);
+}

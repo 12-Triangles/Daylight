@@ -1,0 +1,7 @@
+{
+  "plugins": ["stylelint-no-unsupported-browser-features"],
+  "overrides": [{ "files": ["**/*.svelte"], "customSyntax": "postcss-html" }],
+  "rules": {
+    "plugin/no-unsupported-browser-features": [true, { "severity": "error" }]
+  }
+}

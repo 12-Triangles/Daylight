@@ -1,0 +1,267 @@
+rules_version = '2';
+
+// Daylight Firestore rules (T-19), encoding docs/architecture.md §4. Deny by default.
+// - Board: a paired anonymous uid. Reads the UI collections; creates completions, list item
+//   toggles/adds. Adult-unlocked (PIN → `adultUntil` claim) it also makes adult writes.
+// - Phone adult: verified Google email in adultEmails. Reads all UI data; adult writes;
+//   registers its FCM tokens; pairs boards.
+// - Functions (Admin SDK) bypass these rules and are the only writer of synced collections
+//   (members, events, chores, …, importQueue rows, starBalances, weather, syncStatus, photos) and of
+//   the internal ones (_sync, _tasksSync, _geocode, _alerts, pinAttempts).
+// Tests: firestore.rules.test.ts (runs on the emulator).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function docPath(coll, id) {
+      return /databases/$(database)/documents/$(coll)/$(id);
+    }
+    // Board device: an anonymous uid an adult has paired (devices/{uid} exists).
+    function isBoard() {
+      return request.auth != null && exists(docPath('devices', request.auth.uid));
+    }
+    // Phone adult: Google sign-in whose verified email is in adultEmails (built from Settings).
+    function email() {
+      return request.auth.token.email.lower();
+    }
+    function isAdult() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(docPath('adultEmails', email()));
+    }
+    // Board in adult mode: the unlockAdult callable set `adultUntil` (epoch ms) after the PIN.
+    function isUnlockedBoard() {
+      return isBoard()
+        && request.auth.token.adultUntil is int
+        && request.auth.token.adultUntil > request.time.toMillis();
+    }
+    function isDevice() {
+      return isBoard() || isAdult();
+    }
+    function isAdultWriter() {
+      return isUnlockedBoard() || isAdult();
+    }
+    // Who an adult write says made it: the board's PIN mode is shared, a phone is a person.
+    function adultBy(by) {
+      return (isUnlockedBoard() && by == 'board-pin') || (isAdult() && by == email());
+    }
+    function data() {
+      return request.resource.data;
+    }
+    function str(v, max) {
+      return v is string && v.size() > 0 && v.size() <= max;
+    }
+    function optStr(key, max) {
+      return !(key in data()) || str(data()[key], max);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared UI data, synced by Functions: read-only to devices.
+    match /{coll}/{id} {
+      allow read: if isDevice() && coll in [
+        'members', 'events', 'calendars', 'chores', 'routines', 'rewards', 'recipes',
+        'mealPlan', 'habits', 'lists', 'completions', 'starBalances', 'ledger', 'weather',
+        'syncStatus', 'rewardRedemptions', 'proposedEvents', 'settingsEdits', 'photos'];
+    }
+    match /settings/board {
+      allow read: if isDevice();
+    }
+    // KIDA's proposals and log carry KIDA badges: adults only (CLAUDE.md UI rules).
+    match /importQueue/{itemId} {
+      allow read: if isAdultWriter();
+      // An adult decision (T-27); Functions applies it (T-15). Allowed on a pending item that
+      // isn't being applied; writing it again after a failed apply retries by clearing the
+      // apply state. Nothing else on the doc may change.
+      allow update: if isAdultWriter()
+        && resource.data.status == 'pending'
+        && resource.data.get('writeState', 'none') in ['none', 'error']
+        && data().diff(resource.data).affectedKeys()
+          .hasOnly(['decision', 'writeState', 'applyError', 'applyClaim'])
+        && !('writeState' in data()) && !('applyError' in data()) && !('applyClaim' in data())
+        && data().decision.keys().hasOnly(['action', 'edited', 'by', 'at'])
+        && data().decision.action in ['approve', 'reject']
+        && (!('edited' in data().decision) || data().decision.edited is map)
+        && str(data().decision.at, 40)
+        && adultBy(data().decision.by);
+    }
+    match /kidaLog/{logId} {
+      allow read: if isAdultWriter();
+    }
+
+    // A board watches its own pairing doc before it is paired. Adults pair and unpair boards.
+    match /devices/{uid} {
+      allow read: if (request.auth != null && request.auth.uid == uid) || isAdult();
+      allow create: if isAdult()
+        && data().keys().hasOnly(['label', 'pairedBy', 'pairedAt'])
+        && str(data().label, 60)
+        && data().pairedBy == email()
+        && str(data().pairedAt, 40);
+      allow delete: if isAdult();
+    }
+    // A phone may check its own allow-list entry.
+    match /adultEmails/{email} {
+      allow read: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == email;
+    }
+    // A phone registers its own push token; Functions subscribes it to family-adults (T-18).
+    match /fcmTokens/{token} {
+      allow read, delete: if isAdult() && resource.data.email.lower() == email();
+      allow create: if isAdult()
+        && token.size() <= 400
+        && data().keys().hasOnly(['email', 'platform', 'createdAt'])
+        && data().email.lower() == email()
+        && str(data().platform, 20)
+        && str(data().createdAt, 40);
+    }
+
+    match /lists/{listId}/items/{itemId} {
+      allow read: if isDevice();
+      // Check-off toggle only; Functions does the Google Tasks write-back (architecture §3.2).
+      // Not on a `local_*` item: its insert is still in flight, and a toggle then would start a
+      // second insert (a duplicate Google task). It is tappable once it has its Tasks id.
+      allow update: if isDevice()
+        && !itemId.matches('^local_.*')
+        && data().diff(resource.data).affectedKeys()
+          .hasOnly(['checked', 'updatedAt', 'writeState', 'origin'])
+        && data().checked is bool
+        && data().writeState == 'pending'
+        && data().origin in ['board', 'phone'];
+      // Add an item (T-24): a local id until the write-back swaps in the Tasks id. Meals adds
+      // ingredients with their aisle tag (T-25).
+      allow create: if isDevice()
+        && exists(docPath('lists', listId))
+        && itemId.matches('^local_[a-z0-9-]+$')
+        && data().keys().hasOnly(['title', 'checked', 'position', 'updatedAt', 'kidaOwned',
+          'writeState', 'origin', 'aisle'])
+        && (!('aisle' in data()) || (data().aisle is string
+          && data().aisle.matches('^[a-z][a-z-]{0,30}$')))
+        && str(data().title, 200)
+        && data().checked == false
+        && data().kidaOwned == false
+        && data().writeState == 'pending'
+        && data().origin in ['board', 'phone'];
+    }
+
+    // Completions are append-only: create a new doc (never edit), stamped by a device.
+    // A shared chore (T-49) is claimed in rounds: claim 0 is `{date}_{taskId}_shared`, claim n
+    // is `…_shared_{n}`, and each claim's undo is that id + `_undo`. All are create-only with
+    // fixed ids, so when two boards tap at once the second write is an update and is refused:
+    // the first tap wins. A claim's memberId is its doer; only the doer can undo it. Claim n
+    // needs claim n-1's undo, so after an undo anyone on the chore can claim it again.
+    match /completions/{completionId} {
+      function sharedBase() {
+        return data().date + '_' + data().taskId + '_shared';
+      }
+      // The chore is shared (assignee `*` or several ids) and the doer is one of its people.
+      function sharedFor(memberId) {
+        let a = get(docPath('chores', data().taskId)).data.assignee;
+        return a == '*'
+          ? exists(docPath('members', memberId))
+          : a.split(',').size() > 1 && memberId in a.split(',');
+      }
+      function sharedClaimId(n) {
+        return n == 0 ? sharedBase() : sharedBase() + '_' + string(n);
+      }
+      function sharedToggle() {
+        let claim = completionId.replace('_undo$', '');
+        let n = claim == sharedBase() ? 0 : int(claim.replace('^.*_shared_', ''));
+        return completionId.matches('^' + sharedBase() + '(_[1-9][0-9]{0,2})?(_undo)?$')
+          && (claim != completionId
+            ? data().undone == true
+              && get(docPath('completions', claim)).data.memberId == data().memberId
+            : data().undone == false
+              && (n == 0 || exists(docPath('completions', sharedClaimId(n - 1) + '_undo'))));
+      }
+      allow create: if isDevice()
+        && data().keys().hasOnly(
+          ['date', 'taskId', 'taskType', 'memberId', 'completedAt', 'by', 'undone'])
+        && data().by in ['board', 'phone']
+        && data().taskType in ['chore', 'routine', 'habit']
+        && data().undone is bool
+        && str(data().completedAt, 40)
+        && data().memberId != 'shared'
+        && (completionId.matches('^' + data().date + '_' + data().taskId + '_' + data().memberId + '(_undo_[0-9TZ]+)?$')
+          || (data().taskType == 'chore' && sharedFor(data().memberId) && sharedToggle()));
+    }
+
+    // Redeem a reward behind the PIN (T-26): the cost must match the reward, and the kid
+    // must have the stars (Functions' balance, so a fresh tap can't overspend). Append-only.
+    match /rewardRedemptions/{id} {
+      allow create: if isAdultWriter()
+        && data().keys().hasOnly(['memberId', 'rewardId', 'starCost', 'at', 'by'])
+        && data().by in ['board', 'phone']
+        && str(data().at, 40)
+        && exists(docPath('rewards', data().rewardId))
+        && get(docPath('rewards', data().rewardId)).data.starCost == data().starCost
+        && data().starCost is int && data().starCost > 0
+        && get(docPath('starBalances', data().memberId)).data.balance >= data().starCost;
+    }
+
+    // Add or edit an event (T-22b); Functions writes it to Google Calendar (T-15). An edit
+    // (`editOf` = an events doc id) may target any synced event: Functions writes every field
+    // to board-added events but only `description` (notes) to the rest.
+    match /proposedEvents/{id} {
+      allow create: if isAdultWriter()
+        && data().keys().hasOnly(['title', 'start', 'end', 'allDay', 'memberIds', 'location',
+          'description', 'reminderMinutes', 'createdBy', 'writeState', 'editOf', 'targetCalendarId', 'repeat'])
+        && optStr('targetCalendarId', 500)
+        && (!('repeat' in data()) || data().repeat in ['daily', 'weekly'])
+        && (!('editOf' in data()) || !data().keys().hasAny(['repeat', 'targetCalendarId']))
+        && (!('editOf' in data()) || (str(data().editOf, 1500)
+          && exists(/databases/$(database)/documents/events/$(data().editOf))))
+        && str(data().title, 200)
+        && str(data().start, 40)
+        && str(data().end, 40)
+        && data().allDay is bool
+        && data().memberIds is list && data().memberIds.size() <= 12
+        && optStr('location', 200)
+        && optStr('description', 2000)
+        // minutes before start, up to Google's 4 weeks; null clears it
+        && (!('reminderMinutes' in data()) || data().reminderMinutes == null
+          || (data().reminderMinutes is int && data().reminderMinutes >= 0
+            && data().reminderMinutes <= 40320))
+        && adultBy(data().createdBy)
+        && data().writeState == 'pending';
+    }
+
+    // Settings behind the PIN (T-29): adults file edits; Functions writes them to the sheet.
+    match /householdSetup/{id} {
+      allow get: if id == 'progress' && isAdult();
+    }
+
+    match /inventory/{id} {
+      allow read: if isAdultWriter();
+    }
+
+    match /settingsEdits/{id} {
+      allow create: if isAdultWriter()
+        && data().writeState == 'pending'
+        && str(data().value, 100)
+        && str(data().at, 40)
+        && adultBy(data().by)
+        && (
+          (data().target == 'settings'
+            && data().keys().hasOnly(['target', 'key', 'value', 'by', 'at', 'writeState'])
+            && (
+              (data().key == 'week_start' && data().value in ['sun', 'mon'])
+              || (data().key == 'sleep_window'
+                && data().value.matches('^([01][0-9]|2[0-3]):[0-5][0-9]-([01][0-9]|2[0-3]):[0-5][0-9]$'))
+              || (data().key == 'weather_location' && data().value.matches('^[0-9]{5}$'))
+              || (data().key == 'screensaver_minutes' && data().value.matches('^[0-9]{1,2}$'))
+              || (data().key in ['screensaver_enabled', 'screensaver_overlay']
+                && data().value in ['TRUE', 'FALSE'])
+              // T-46 pause: a UTC instant, as Date.toISOString() writes it
+              || (data().key == 'screensaver_paused_until'
+                && data().value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]{3})?Z$'))
+            ))
+          || (data().target == 'member'
+            && data().keys().hasOnly(['target', 'memberId', 'key', 'value', 'by', 'at', 'writeState'])
+            && data().key == 'color'
+            && data().value in ['sky', 'rose', 'sage', 'lilac', 'peach', 'butter', 'mint']
+            && exists(docPath('members', data().memberId)))
+        );
+    }
+  }
+}

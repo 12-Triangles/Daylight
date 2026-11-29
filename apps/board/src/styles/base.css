@@ -1,0 +1,141 @@
+:root[data-theme='night'] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* Android's blue tap flash; :active does the job */
+}
+
+body {
+  font-family: Nunito, system-ui, sans-serif;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--ground);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+::selection {
+  background: var(--sky-tint);
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* pressed (DESIGN.md Buttons): the touch board has no hover. Down on the fast tier, release
+   on its exit. FF presses by insetting 1px; a scale is the transform-only stand-in, so wide
+   targets (rows, meal cells) press less. */
+button {
+  transition:
+    transform var(--m-fast-exit) var(--ease-exit),
+    opacity var(--m-fast-exit) var(--ease-exit);
+}
+
+button:not(:disabled):active {
+  opacity: 0.72;
+  transform: scale(var(--press));
+  transition-duration: var(--m-fast);
+  transition-timing-function: var(--ease-enter);
+}
+
+/* The app-wide Reduce motion setting disables animations and transitions, except in the
+   screensaver, whose crossfade and ray countdown always run. */
+.no-motion *:not(.saver *),
+.no-motion *:not(.saver *)::before,
+.no-motion *:not(.saver *)::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 4px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Screen-reader text used across interactive controls and live regions. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Shared vertical scroll region. PhoneShell lets its main region handle the scrolling. */
+.scroll {
+  overflow-y: var(--region-overflow-y, auto);
+  overscroll-behavior: contain;
+}
+
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Person fills and tints are shared palette utilities for events, chores and progress cells. */
+.bg-sky {
+  background: var(--sky);
+}
+.bg-rose {
+  background: var(--rose);
+}
+.bg-sage {
+  background: var(--sage);
+}
+.bg-lilac {
+  background: var(--lilac);
+}
+.bg-peach {
+  background: var(--peach);
+}
+.bg-butter {
+  background: var(--butter);
+}
+.bg-mint {
+  background: var(--mint);
+}
+.bg-family {
+  background: var(--family);
+}
+.tint-sky {
+  background: var(--sky-tint);
+}
+.tint-rose {
+  background: var(--rose-tint);
+}
+.tint-sage {
+  background: var(--sage-tint);
+}
+.tint-lilac {
+  background: var(--lilac-tint);
+}
+.tint-peach {
+  background: var(--peach-tint);
+}
+.tint-butter {
+  background: var(--butter-tint);
+}
+.tint-mint {
+  background: var(--mint-tint);
+}

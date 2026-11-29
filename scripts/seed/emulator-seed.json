@@ -1,0 +1,598 @@
+{
+  "meta": {
+    "seed": {
+      "synthetic": true,
+      "note": "Collections from docs/data-model.md get seeded here."
+    }
+  },
+  "adultEmails": {
+    "alex@example.com": {},
+    "jordan@example.com": {}
+  },
+  "settings": {
+    "board": {
+      "timezone": "America/Chicago",
+      "weekStart": "sun",
+      "sleepWindow": {
+        "start": "21:30",
+        "end": "06:30"
+      },
+      "idleReturnSeconds": 120,
+      "screensaverMinutes": 10,
+      "weatherLocation": {
+        "lat": 41.88,
+        "lon": -87.63,
+        "label": "Home"
+      },
+      "theme": "light",
+      "calendarIds": {},
+      "pinSet": true
+    }
+  },
+  "weather": {
+    "current": {
+      "tempF": 48,
+      "code": 2,
+      "label": "Partly cloudy",
+      "at": "2026-11-13T15:00:00-06:00"
+    }
+  },
+  "members": {
+    "mem_alex": {
+      "memberId": "mem_alex",
+      "name": "Alex",
+      "color": "sage",
+      "isKid": false,
+      "sort": 1,
+      "active": true
+    },
+    "mem_jordan": {
+      "memberId": "mem_jordan",
+      "name": "Jordan",
+      "color": "lilac",
+      "isKid": false,
+      "sort": 2,
+      "active": true
+    },
+    "mem_mia": {
+      "memberId": "mem_mia",
+      "name": "Mia",
+      "color": "sky",
+      "isKid": true,
+      "sort": 3,
+      "active": true
+    },
+    "mem_leo": {
+      "memberId": "mem_leo",
+      "name": "Leo",
+      "color": "rose",
+      "isKid": true,
+      "sort": 4,
+      "active": true
+    }
+  },
+  "routines": {
+    "rtn_mia_bed": {
+      "routineId": "rtn_mia_bed",
+      "title": "Make bed",
+      "assignee": "mem_mia",
+      "partOfDay": "morning",
+      "order": 1,
+      "days": "FREQ=DAILY",
+      "stars": 0,
+      "icon": "bed",
+      "active": true,
+      "origin": "person"
+    },
+    "rtn_leo_bed": {
+      "routineId": "rtn_leo_bed",
+      "title": "Make bed",
+      "assignee": "mem_leo",
+      "partOfDay": "morning",
+      "order": 1,
+      "days": "FREQ=DAILY",
+      "stars": 0,
+      "icon": "bed",
+      "active": true,
+      "origin": "person"
+    },
+    "rtn_mia_hw": {
+      "routineId": "rtn_mia_hw",
+      "title": "Homework folder",
+      "assignee": "mem_mia",
+      "partOfDay": "afternoon",
+      "order": 1,
+      "days": "FREQ=DAILY",
+      "stars": 0,
+      "icon": "file-text",
+      "active": true,
+      "origin": "person"
+    },
+    "rtn_mia_piano": {
+      "routineId": "rtn_mia_piano",
+      "title": "Practice piano",
+      "assignee": "mem_mia",
+      "partOfDay": "afternoon",
+      "order": 2,
+      "days": "FREQ=DAILY",
+      "stars": 0,
+      "icon": "music",
+      "active": true,
+      "origin": "person"
+    },
+    "rtn_leo_unpack": {
+      "routineId": "rtn_leo_unpack",
+      "title": "Unpack backpack",
+      "assignee": "mem_leo",
+      "partOfDay": "afternoon",
+      "order": 1,
+      "days": "FREQ=DAILY",
+      "stars": 0,
+      "icon": "backpack",
+      "active": true,
+      "origin": "person"
+    },
+    "rtn_leo_read": {
+      "routineId": "rtn_leo_read",
+      "title": "Read 15 min",
+      "assignee": "mem_leo",
+      "partOfDay": "afternoon",
+      "order": 2,
+      "days": "FREQ=DAILY",
+      "stars": 0,
+      "icon": "book-open",
+      "active": true,
+      "origin": "person"
+    },
+    "rtn_leo_toys": {
+      "routineId": "rtn_leo_toys",
+      "title": "Toys away",
+      "assignee": "mem_leo",
+      "partOfDay": "afternoon",
+      "order": 3,
+      "days": "FREQ=DAILY",
+      "stars": 0,
+      "icon": "toy-brick",
+      "active": true,
+      "origin": "person"
+    },
+    "rtn_mia_teeth": {
+      "routineId": "rtn_mia_teeth",
+      "title": "Brush teeth",
+      "assignee": "mem_mia",
+      "partOfDay": "evening",
+      "order": 1,
+      "days": "FREQ=DAILY",
+      "stars": 0,
+      "icon": "smile",
+      "active": true,
+      "origin": "person"
+    },
+    "rtn_leo_teeth": {
+      "routineId": "rtn_leo_teeth",
+      "title": "Brush teeth",
+      "assignee": "mem_leo",
+      "partOfDay": "evening",
+      "order": 1,
+      "days": "FREQ=DAILY",
+      "stars": 0,
+      "icon": "smile",
+      "active": true,
+      "origin": "person"
+    }
+  },
+  "chores": {
+    "chr_leo_table": {
+      "choreId": "chr_leo_table",
+      "title": "Set the table",
+      "assignee": "mem_leo",
+      "recurrence": "FREQ=DAILY",
+      "startDate": "2026-11-01",
+      "partOfDay": "evening",
+      "stars": 2,
+      "icon": "utensils",
+      "active": true,
+      "origin": "person"
+    },
+    "chr_mia_dishes": {
+      "choreId": "chr_mia_dishes",
+      "title": "Empty dishwasher",
+      "assignee": "mem_mia",
+      "recurrence": "FREQ=WEEKLY;BYDAY=MO,WE,FR,SA",
+      "startDate": "2026-11-01",
+      "partOfDay": "any",
+      "stars": 2,
+      "icon": "utensils",
+      "active": true,
+      "origin": "person"
+    },
+    "chr_leo_feed": {
+      "choreId": "chr_leo_feed",
+      "title": "Feed Biscuit",
+      "assignee": "mem_leo",
+      "recurrence": "FREQ=DAILY",
+      "startDate": "2026-11-01",
+      "partOfDay": "any",
+      "stars": 2,
+      "icon": "paw-print",
+      "active": true,
+      "origin": "person"
+    }
+  },
+  "lists": {
+    "lst_grocery": {
+      "title": "Grocery",
+      "kind": "grocery"
+    },
+    "lst_family": {
+      "title": "Family To-Do",
+      "kind": "family"
+    },
+    "lst_alex": {
+      "title": "Alex",
+      "kind": "adult",
+      "memberId": "mem_alex"
+    },
+    "lst_jordan": {
+      "title": "Jordan",
+      "kind": "adult",
+      "memberId": "mem_jordan"
+    }
+  },
+  "lists/lst_grocery/items": {
+    "itm_avocados": {
+      "title": "Avocados",
+      "checked": false,
+      "position": "0000",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false,
+      "aisle": "produce"
+    },
+    "itm_limes": {
+      "title": "Limes",
+      "checked": false,
+      "position": "0001",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false,
+      "aisle": "produce"
+    },
+    "itm_cheese": {
+      "title": "Shredded cheese",
+      "checked": false,
+      "position": "0002",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false,
+      "aisle": "dairy"
+    },
+    "itm_yogurt": {
+      "title": "Yogurt tubes",
+      "checked": false,
+      "position": "0003",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false,
+      "aisle": "dairy"
+    },
+    "itm_tortillas": {
+      "title": "Tortillas",
+      "checked": false,
+      "position": "0004",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false,
+      "aisle": "pantry"
+    },
+    "itm_beans": {
+      "title": "Black beans",
+      "checked": false,
+      "position": "0005",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false,
+      "aisle": "pantry"
+    },
+    "itm_rice": {
+      "title": "Rice",
+      "checked": false,
+      "position": "0006",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false,
+      "aisle": "pantry"
+    },
+    "itm_peas": {
+      "title": "Frozen peas",
+      "checked": false,
+      "position": "0007",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false,
+      "aisle": "frozen"
+    },
+    "itm_foil": {
+      "title": "Foil",
+      "checked": false,
+      "position": "0008",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false
+    },
+    "itm_bread": {
+      "title": "Sandwich bread",
+      "checked": false,
+      "position": "0009",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false,
+      "aisle": "bakery"
+    },
+    "itm_soap": {
+      "title": "Dish soap",
+      "checked": false,
+      "position": "0010",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false,
+      "aisle": "household"
+    },
+    "itm_towels": {
+      "title": "Paper towels",
+      "checked": false,
+      "position": "0011",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false,
+      "aisle": "household"
+    },
+    "itm_eggs": {
+      "title": "Eggs",
+      "checked": true,
+      "position": "0012",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false,
+      "aisle": "dairy"
+    },
+    "itm_bananas": {
+      "title": "Bananas",
+      "checked": true,
+      "position": "0013",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false,
+      "aisle": "produce"
+    }
+  },
+  "starBalances": {
+    "mem_mia": {
+      "balance": 42,
+      "weekEarned": 9,
+      "updatedAt": "2026-11-13T12:00:00Z"
+    },
+    "mem_leo": {
+      "balance": 27,
+      "weekEarned": 6,
+      "updatedAt": "2026-11-13T12:00:00Z"
+    }
+  },
+  "lists/lst_family/items": {
+    "itm_fam_0": {
+      "title": "Book plumber",
+      "checked": false,
+      "position": "0000",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false
+    },
+    "itm_fam_1": {
+      "title": "Return library books",
+      "checked": false,
+      "position": "0001",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false
+    },
+    "itm_fam_2": {
+      "title": "Sign field trip form",
+      "checked": false,
+      "position": "0002",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false
+    },
+    "itm_fam_3": {
+      "title": "Order Mia's swim cap",
+      "checked": false,
+      "position": "0003",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false
+    }
+  },
+  "lists/lst_alex/items": {
+    "itm_alex_0": {
+      "title": "Renew car registration",
+      "checked": false,
+      "position": "0000",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false
+    },
+    "itm_alex_1": {
+      "title": "Call Dr. Lee",
+      "checked": false,
+      "position": "0001",
+      "updatedAt": "2026-11-01T12:00:00Z",
+      "kidaOwned": false
+    }
+  },
+  "lists/lst_jordan/items": {},
+  "recipes": {
+    "rcp_tacos": {
+      "recipeId": "rcp_tacos",
+      "name": "Black bean tacos",
+      "ingredients": [
+        {
+          "item": "Tortillas",
+          "qty": "10",
+          "aisle": "pantry"
+        },
+        {
+          "item": "Black beans",
+          "qty": "2 cans",
+          "aisle": "pantry"
+        },
+        {
+          "item": "Avocados",
+          "qty": "2",
+          "aisle": "produce"
+        },
+        {
+          "item": "Limes",
+          "qty": "2",
+          "aisle": "produce"
+        },
+        {
+          "item": "Shredded cheese",
+          "qty": "1 bag",
+          "aisle": "dairy"
+        },
+        {
+          "item": "Cilantro",
+          "qty": "1 bunch",
+          "aisle": "produce"
+        }
+      ],
+      "steps": "Warm the beans with cumin and a splash of water.\nWarm the tortillas in a dry pan.\nFill with beans, avocado, cheese and cilantro. Squeeze lime over.",
+      "tags": ["vegetarian", "quick", "kid-favorite"],
+      "prepMinutes": 20,
+      "origin": "person"
+    },
+    "rcp_pasta": {
+      "recipeId": "rcp_pasta",
+      "name": "Sheet-pan meatball pasta",
+      "ingredients": [
+        {
+          "item": "Penne",
+          "qty": "1 lb",
+          "aisle": "pantry"
+        },
+        {
+          "item": "Frozen meatballs",
+          "qty": "1 bag",
+          "aisle": "frozen"
+        },
+        {
+          "item": "Marinara",
+          "qty": "1 jar",
+          "aisle": "pantry"
+        },
+        {
+          "item": "Parmesan",
+          "qty": "1 wedge",
+          "aisle": "dairy"
+        }
+      ],
+      "steps": "Bake the meatballs at 400°F for 20 minutes.\nBoil the penne.\nToss with warm marinara and the meatballs; top with parmesan.",
+      "tags": ["kid-favorite"],
+      "prepMinutes": 30,
+      "origin": "person"
+    },
+    "rcp_soup": {
+      "recipeId": "rcp_soup",
+      "name": "Chicken noodle soup",
+      "ingredients": [
+        {
+          "item": "Chicken thighs",
+          "qty": "1.5 lb",
+          "aisle": "meat"
+        },
+        {
+          "item": "Egg noodles",
+          "qty": "1 bag",
+          "aisle": "pantry"
+        },
+        {
+          "item": "Carrots",
+          "qty": "4",
+          "aisle": "produce"
+        },
+        {
+          "item": "Celery",
+          "qty": "3 stalks",
+          "aisle": "produce"
+        },
+        {
+          "item": "Chicken broth",
+          "qty": "2 cartons",
+          "aisle": "pantry"
+        }
+      ],
+      "steps": "Simmer chicken in broth for 25 minutes; shred.\nAdd carrots and celery for 10 minutes.\nAdd noodles and cook until tender.",
+      "tags": [],
+      "prepMinutes": 45,
+      "origin": "person"
+    },
+    "rcp_pancakes": {
+      "recipeId": "rcp_pancakes",
+      "name": "Blueberry pancakes",
+      "ingredients": [
+        {
+          "item": "Pancake mix",
+          "qty": "1 box",
+          "aisle": "pantry"
+        },
+        {
+          "item": "Milk",
+          "qty": "1 gal",
+          "aisle": "dairy"
+        },
+        {
+          "item": "Eggs",
+          "qty": "1 dozen",
+          "aisle": "dairy"
+        },
+        {
+          "item": "Blueberries",
+          "qty": "1 pint",
+          "aisle": "produce"
+        }
+      ],
+      "steps": "Whisk mix, milk and eggs.\nCook on a hot griddle; add blueberries before flipping.",
+      "tags": ["vegetarian"],
+      "prepMinutes": 15,
+      "origin": "person"
+    }
+  },
+  "rewards": {
+    "rwd_movie": {
+      "rewardId": "rwd_movie",
+      "title": "Pick Friday movie",
+      "starCost": 20,
+      "eligibleMembers": [],
+      "icon": "film",
+      "active": true,
+      "origin": "person"
+    },
+    "rwd_icecream": {
+      "rewardId": "rwd_icecream",
+      "title": "Ice cream trip",
+      "starCost": 30,
+      "eligibleMembers": [],
+      "icon": "ice-cream-cone",
+      "active": true,
+      "origin": "person"
+    },
+    "rwd_screen": {
+      "rewardId": "rwd_screen",
+      "title": "30 min extra screen time",
+      "starCost": 15,
+      "eligibleMembers": [],
+      "icon": "tv",
+      "active": true,
+      "origin": "person"
+    },
+    "rwd_lego": {
+      "rewardId": "rwd_lego",
+      "title": "New Lego set",
+      "starCost": 60,
+      "eligibleMembers": ["mem_leo"],
+      "icon": "toy-brick",
+      "active": true,
+      "origin": "person"
+    },
+    "rwd_sleepover": {
+      "rewardId": "rwd_sleepover",
+      "title": "Sleepover with a friend",
+      "starCost": 50,
+      "eligibleMembers": ["mem_mia"],
+      "icon": "gift",
+      "active": true,
+      "origin": "person"
+    }
+  }
+}

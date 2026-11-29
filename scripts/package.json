@@ -1,0 +1,11 @@
+{
+  "name": "@daylight/scripts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@daylight/shared": "^0.0.0",
+    "firebase-admin": "^14.5.1",
+    "google-auth-library": "^11.3.4"
+  }
+}

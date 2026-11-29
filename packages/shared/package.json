@@ -1,0 +1,38 @@
+{
+  "name": "@daylight/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./time": {
+      "types": "./dist/time.d.ts",
+      "default": "./dist/time.js"
+    },
+    "./rrule": {
+      "types": "./dist/rrule.d.ts",
+      "default": "./dist/rrule.js"
+    },
+    "./ids": {
+      "types": "./dist/ids.d.ts",
+      "default": "./dist/ids.js"
+    },
+    "./aisles": {
+      "types": "./dist/aisles.d.ts",
+      "default": "./dist/aisles.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "rrule": "^2.8.1",
+    "zod": "^4.6.6"
+  }
+}
