@@ -27,6 +27,24 @@ describe('calendar plan', () => {
     expect(plan.holidays).toBe(true);
   });
 
+  it('keeps calendars saved in Settings whatever they are called', () => {
+    const list = [
+      { id: 'old', summary: 'Our calendar', accessRole: 'owner' },
+      { id: 'new', summary: 'Daylight · Family', accessRole: 'owner' },
+    ];
+    const plan = planCalendars(list, { calendar_id_family: 'old', calendar_id_meals: '' });
+    expect(plan.found).toEqual({ calendar_id_family: 'old' });
+    expect(plan.create).toContain('calendar_id_meals');
+  });
+
+  it('stops when a saved calendar is missing or not owned', () => {
+    const saved = { calendar_id_family: 'old' };
+    expect(() => planCalendars([], saved)).toThrow(/calendar_id_family/);
+    expect(() => planCalendars([{ id: 'old', accessRole: 'reader' }], saved)).toThrow(
+      /calendar_id_family/,
+    );
+  });
+
   it('refuses duplicate names', () => {
     const dup = { summary: 'Daylight · Family', accessRole: 'owner' };
     expect(() =>

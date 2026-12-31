@@ -31,6 +31,7 @@ export const importKinds = [
   'list_item',
   'recipe',
   'meal',
+  'chore',
   'chore_reassign',
   'other',
 ] as const;

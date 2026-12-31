@@ -210,6 +210,7 @@ async function applyKind(
     }
     case 'recipe':
     case 'meal':
+    case 'chore':
     case 'chore_reassign':
       return upsertRow(apis.sheets, spreadsheetId, doc.kind, payload);
     case 'other':

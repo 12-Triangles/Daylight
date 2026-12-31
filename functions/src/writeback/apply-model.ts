@@ -82,6 +82,7 @@ export function parseTarget(ref: string | undefined): { calendarId: string; even
 export const ROW_KINDS = {
   recipe: { tab: 'Recipes', mustExist: false },
   meal: { tab: 'MealPlan', mustExist: false },
+  chore: { tab: 'Chores', mustExist: false },
   chore_reassign: { tab: 'Chores', mustExist: true },
 } as const satisfies Record<string, { tab: SheetTab; mustExist: boolean }>;
 

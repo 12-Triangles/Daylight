@@ -65,4 +65,5 @@ environment files, cloud project aliases, credentials, and household data privat
 The export changes configuration names from MOONLIGHT_* to DAYLIGHT_* and changes
 Google resource names to Daylight. It is not an in-place migration of an existing
 Moonlight household: do not run its bootstrap scripts against an existing household
-without planning the resource and configuration migration.
+without planning the resource and configuration migration. To switch one, follow
+[Move an existing household](adopt.md).

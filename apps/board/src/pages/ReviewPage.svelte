@@ -60,7 +60,7 @@
         const view = isEvent ? eventView(item.extracted, before, tz) : null;
         const rows: FieldRow[] = view
           ? eventRows(view, before, tz, who)
-          : plainRows(item.extracted, item.kind);
+          : plainRows(item.extracted, item.kind, who);
         return {
           item,
           view,

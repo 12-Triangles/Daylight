@@ -3,7 +3,8 @@
 // keys and labels (scripts/sheet-plan.ts); they never reorder, overwrite or delete data.
 // Re-run after H-5 to (re)build the Gmail filter from the `import_senders` Setting.
 //
-// Usage: node scripts/bootstrap-sheet.ts --project <project-id>
+// Usage: node scripts/bootstrap-sheet.ts --project <project-id> [--sheet <spreadsheet-id>]
+// --sheet adopts a sheet you already have (docs/adopt.md); later runs remember it.
 // Prereqs: H-3 done (family token in Secret Manager); gcloud signed in with access to it.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -17,14 +18,17 @@ import {
   folderQuery,
   missingSettings,
   planTabs,
+  savedSheetId,
   senderQuery,
   SHEET_NAME,
   TABS,
 } from './sheet-plan.ts';
 
-const { values: args } = parseArgs({ options: { project: { type: 'string' } } });
+const { values: args } = parseArgs({
+  options: { project: { type: 'string' }, sheet: { type: 'string' } },
+});
 if (!args.project) {
-  console.error('Usage: node scripts/bootstrap-sheet.ts --project <project-id>');
+  console.error('Usage: node scripts/bootstrap-sheet.ts --project <project-id> [--sheet <id>]');
   process.exit(1);
 }
 const project = args.project;
@@ -35,17 +39,29 @@ const colLetter = (i: number): string =>
   (i >= 26 ? colLetter(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26));
 const quote = (tab: string) => `'${tab.replace(/'/g, "''")}'`;
 
-// 1. Find the sheet by name in the family account's own Drive, or create it.
-const found = await g.drive.files.list({
-  q: `name = '${SHEET_NAME}' and mimeType = 'application/vnd.google-apps.spreadsheet' and 'me' in owners and trashed = false`,
-  fields: 'files(id)',
-});
-const ids = (found.data.files ?? []).map((f) => f.id ?? '');
-if (ids.length > 1)
+// 1. Use the household's own sheet when it's known: --sheet, else the id saved for this
+// project. Its name doesn't matter. Searching by name first would miss a sheet called
+// something else and create an empty one, and the next deploy would point the board at it.
+const envFile = new URL(`../functions/.env.${project}`, import.meta.url);
+const envText = existsSync(envFile) ? readFileSync(envFile, 'utf8') : '';
+const savedId = savedSheetId(envText);
+if (args.sheet && savedId && args.sheet !== savedId)
   throw new Error(
-    `Found ${ids.length} sheets named "${SHEET_NAME}": ${ids.join(', ')}. Trash the extras.`,
+    `functions/.env.${project} already names a different sheet. Check which is right.`,
   );
-let spreadsheetId = ids[0];
+let spreadsheetId = args.sheet ?? savedId;
+if (!spreadsheetId) {
+  const found = await g.drive.files.list({
+    q: `name = '${SHEET_NAME}' and mimeType = 'application/vnd.google-apps.spreadsheet' and 'me' in owners and trashed = false`,
+    fields: 'files(id)',
+  });
+  const ids = (found.data.files ?? []).map((f) => f.id ?? '');
+  if (ids.length > 1)
+    throw new Error(
+      `Found ${ids.length} sheets named "${SHEET_NAME}": ${ids.join(', ')}. Trash the extras.`,
+    );
+  spreadsheetId = ids[0];
+}
 if (!spreadsheetId) {
   const created = await g.sheets.spreadsheets.create({
     requestBody: {
@@ -184,6 +200,12 @@ if (seed.length) console.log(`Settings: added ${seed.map((r) => r.key).join(', '
 // their parent, created if missing; their ids go into the drive_folder_* Settings.
 const folderIds: Record<string, string> = {};
 for (const f of DRIVE_FOLDERS) {
+  // A folder id already in Settings is kept, like the sheet and calendars.
+  const have = (Settings?.rows ?? []).find((r) => r['key'] === f.key)?.['value'] ?? '';
+  if (have) {
+    folderIds[f.key] = have;
+    continue;
+  }
   const parentId = f.parent ? (folderIds[f.parent] ?? '') : 'root';
   const hits =
     (await g.drive.files.list({ q: folderQuery(f.name, parentId), fields: 'files(id)' })).data
@@ -205,9 +227,7 @@ for (const f of DRIVE_FOLDERS) {
   }
   folderIds[f.key] = id;
   if (f.key === 'root') continue;
-  const have = (Settings?.rows ?? []).find((r) => r['key'] === f.key)?.['value'] ?? '';
-  if (have !== id)
-    await updateRowById(g.sheets, spreadsheetId, 'Settings', 'key', f.key, { value: id });
+  await updateRowById(g.sheets, spreadsheetId, 'Settings', 'key', f.key, { value: id });
 }
 console.log('Drive: folders ready; ids in Settings drive_folder_*.');
 
@@ -248,10 +268,7 @@ if (!query) {
 }
 
 // 6. Tell Functions where the sheet is (Firebase params file for this project).
-const envFile = new URL(`../functions/.env.${project}`, import.meta.url);
-const lines = (existsSync(envFile) ? readFileSync(envFile, 'utf8') : '')
-  .split('\n')
-  .filter((l) => l && !l.startsWith('DAYLIGHT_SHEET_ID='));
+const lines = envText.split('\n').filter((l) => l && !l.startsWith('DAYLIGHT_SHEET_ID='));
 writeFileSync(envFile, [...lines, `DAYLIGHT_SHEET_ID=${spreadsheetId}`, ''].join('\n'));
-console.log(`\n"${SHEET_NAME}": https://docs.google.com/spreadsheets/d/${spreadsheetId}`);
+console.log(`\nHousehold sheet: https://docs.google.com/spreadsheets/d/${spreadsheetId}`);
 console.log(`Wrote DAYLIGHT_SHEET_ID to functions/.env.${project}.`);

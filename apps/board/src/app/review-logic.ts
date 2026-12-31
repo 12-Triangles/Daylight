@@ -166,7 +166,11 @@ const cell = (v: unknown): string =>
           : JSON.stringify(v);
 
 /** Any other payload as label/value rows (list items, recipes, meals, chore changes). */
-export function plainRows(p: Record<string, unknown>, kind: ReviewItem['kind']): FieldRow[] {
+export function plainRows(
+  p: Record<string, unknown>,
+  kind: ReviewItem['kind'],
+  who: ReadonlyMap<string, string> = new Map(),
+): FieldRow[] {
   return (
     Object.entries(p)
       // the title is the card title, except a list item's ("Add … to …")
@@ -175,7 +179,16 @@ export function plainRows(p: Record<string, unknown>, kind: ReviewItem['kind']):
           v !== '' && v !== null && v !== undefined && (k !== 'title' || kind === 'list_item'),
       )
       .map(([k, v]) => {
-        const value = cell(v);
+        // a chore's assignee as names: `*` is everyone, several ids is a shared chore
+        const value =
+          k === 'assignee' && typeof v === 'string'
+            ? v === '*'
+              ? 'Everyone'
+              : v
+                  .split(',')
+                  .map((id) => who.get(id.trim()) ?? id.trim())
+                  .join(', ')
+            : cell(v);
         return {
           label: (kind === 'list_item' && LABELS[k]) || human(k),
           // aisle tags are lowercase ("household"); show them like Lists' headings

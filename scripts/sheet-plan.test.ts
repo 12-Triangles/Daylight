@@ -6,6 +6,7 @@ import {
   folderQuery,
   missingSettings,
   planTabs,
+  savedSheetId,
   senderQuery,
   TABS,
 } from './sheet-plan.js';
@@ -77,6 +78,12 @@ describe('Drive folders', () => {
         .filter((k) => k.startsWith('drive_folder_'))
         .sort(),
     );
+  });
+
+  it('reads the saved sheet id, treating a blank one as none', () => {
+    expect(savedSheetId('A=1\nDAYLIGHT_SHEET_ID= abc \n')).toBe('abc');
+    expect(savedSheetId('DAYLIGHT_SHEET_ID=\nA=1')).toBeUndefined();
+    expect(savedSheetId('')).toBeUndefined();
   });
 
   it('escapes quotes in folder searches', () => {

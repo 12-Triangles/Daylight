@@ -334,6 +334,18 @@ describe.skipIf(!process.env['FIRESTORE_EMULATOR_HOST'])('proposal apply on the 
       origin: 'person',
     };
     rows('Chores').push(head.map((h) => chore[h] ?? ''));
+    await item('imq_new', 'chore', {
+      chore_id: 'chr_2',
+      title: 'Dishes',
+      assignee: 'mem_alex,mem_jordan',
+      start_date: '2026-11-01',
+      recurrence: 'FREQ=DAILY',
+      active: true,
+    });
+    await applyDecision(apis, db, 'S', 'imq_new', 'e');
+    expect(cell('Chores', 'chr_2', 'assignee')).toBe('mem_alex,mem_jordan');
+    expect(cell('Chores', 'chr_2', 'origin')).toBe('person');
+
     await item('imq_re', 'chore_reassign', { chore_id: 'chr_1', assignee: 'mem_leo' });
     await applyDecision(apis, db, 'S', 'imq_re', 'e');
     expect(cell('Chores', 'chr_1', 'assignee')).toBe('mem_leo');
