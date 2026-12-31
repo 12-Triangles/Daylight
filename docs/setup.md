@@ -72,6 +72,9 @@ and the phone offers to resume from Settings. Pair another display at any time.
 Use the normal Calendar page to add events and Google Calendar for edits to an
 entire series.
 
+To switch a household from an earlier version of this board, follow
+[Move an existing household](adopt.md) instead of the guided setup.
+
 For existing Daylight deployments, rerun the guided setup to add the Inventory tab
 and rewards visibility setting before deploying the new Functions. Existing rows and
 calendar assignments are retained. Keep the previous release and back up the Sheet

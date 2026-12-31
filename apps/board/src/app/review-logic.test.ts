@@ -89,6 +89,16 @@ describe('review cards', () => {
       { label: 'Quick', value: 'Yes' },
       { label: 'Tags', value: 'a, b' },
     ]);
+    const who = new Map([
+      ['mem_a', 'Alex'],
+      ['mem_j', 'Jordan'],
+    ]);
+    expect(plainRows({ title: 'Dishes', assignee: 'mem_a,mem_j' }, 'chore', who)).toEqual([
+      { label: 'Assignee', value: 'Alex, Jordan' },
+    ]);
+    expect(plainRows({ assignee: '*' }, 'chore', who)).toEqual([
+      { label: 'Assignee', value: 'Everyone' },
+    ]);
     expect(eventDocId('event:fam@group/abc')).toBe('fam@group_abc');
     expect(eventDocId('task:x/y')).toBeNull();
   });

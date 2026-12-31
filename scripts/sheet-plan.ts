@@ -106,6 +106,10 @@ const DEFAULTS: Record<string, [value: string, note: string]> = {
   drive_folder_recipes: ['', 'Drive folder id (Daylight/Recipes); written by bootstrap-sheet'],
 };
 
+/** The sheet id a project's Functions env file already names, if any. */
+export const savedSheetId = (env: string): string | undefined =>
+  /^DAYLIGHT_SHEET_ID=(.+)$/m.exec(env)?.[1]?.trim() || undefined;
+
 /** Settings rows to append: every known key not already present, with its default. */
 export function missingSettings(existingKeys: string[]) {
   return [...BOARD_SETTINGS_KEYS, ...HIDDEN_SETTINGS_KEYS]

@@ -1,13 +1,13 @@
 // T-10: creates the Daylight calendars in the family account if missing, subscribes US
 // holidays, and writes the calendar ids into the Settings tab (calendar_id_* keys).
-// Idempotent: existing calendars are found by name and reused (scripts/calendar-plan.ts).
+// Idempotent: calendars saved in Settings are kept, others are found by name (scripts/calendar-plan.ts).
 //
 // Usage: node scripts/bootstrap-calendars.ts --project <project-id>
 // Prereqs: bootstrap-sheet.ts has run (it writes DAYLIGHT_SHEET_ID to functions/.env.<project>).
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { HOME_TIME_ZONE } from '@daylight/shared/time';
-import { updateRowById } from '../functions/src/google/sheets.ts';
+import { readTabs, updateRowById } from '../functions/src/google/sheets.ts';
 import { DAYLIGHT_CALENDARS, planCalendars, US_HOLIDAYS } from './calendar-plan.ts';
 import { localGoogle } from './google-local.ts';
 
@@ -23,7 +23,11 @@ const g = localGoogle(args.project);
 
 const list =
   (await g.calendar.calendarList.list({ maxResults: 250, showHidden: true })).data.items ?? [];
-const { found, create, holidays } = planCalendars(list);
+const { Settings } = await readTabs(g.sheets, spreadsheetId, ['Settings']);
+const saved = Object.fromEntries(
+  (Settings?.rows ?? []).map((r) => [r['key'] ?? '', r['value'] ?? '']),
+);
+const { found, create, holidays } = planCalendars(list, saved);
 
 const ids = { ...found };
 for (const key of create) {
