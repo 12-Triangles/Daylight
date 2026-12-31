@@ -163,3 +163,31 @@ test('the master switch turns it off; the overlay switch hides clock and weather
   await expect(saver(page)).toBeVisible();
   await expect(saver(page).locator('.saver-time')).toHaveCount(0);
 });
+
+test('Shuffle shows every photo once a round, in random order, on across wakes', async ({
+  page,
+}) => {
+  // All portrait, so each page is one photo.
+  const photos = Array.from({ length: 6 }, (_, n) => ({
+    id: `ph_${n}`,
+    url: svg(`#00000${n}`, 300, 400),
+  }));
+  await db.doc('photos/list').set({ photos });
+  await db.doc('settings/board').update({ screensaverMinutes: 1, screensaverShuffle: true });
+  // A fixed Math.random: the last photo left is always the one drawn.
+  await page.addInitScript(() => (Math.random = () => 0.999));
+  await openBoard(page);
+  await page.clock.fastForward('01:05');
+  const shown = saver(page).locator('.saver-page.fade img');
+  const seen: (string | null)[] = [];
+  for (let n = 0; n < 6; n++) {
+    if (n) await expect(shown).not.toHaveAttribute('src', seen[n - 1] ?? '');
+    seen.push(await shown.getAttribute('src'));
+    if (n === 2) {
+      await page.mouse.click(10, 10); // a wake mid-round doesn't start it over
+      await expect(saver(page)).toHaveCount(0);
+      await page.clock.fastForward('01:05');
+    } else await page.clock.fastForward('00:06');
+  }
+  expect(seen).toEqual([5, 4, 3, 2, 1, 0].map((n) => photos[n]?.url));
+});

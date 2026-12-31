@@ -169,7 +169,10 @@
     });
   }
 
-  function setFlag(key: 'screensaver_enabled' | 'screensaver_overlay', on: boolean): void {
+  function setFlag(
+    key: 'screensaver_enabled' | 'screensaver_overlay' | 'screensaver_shuffle',
+    on: boolean,
+  ): void {
     writeSettingsEdit({ target: 'settings', key, value: on ? 'TRUE' : 'FALSE' });
   }
 

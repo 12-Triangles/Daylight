@@ -76,6 +76,7 @@ const DEFAULTS: Record<string, [value: string, note: string]> = {
   screensaver_minutes: ['2', 'Board shows its screensaver after this many idle minutes; 0 = off'],
   screensaver_enabled: ['TRUE', 'FALSE turns the board screensaver off'],
   screensaver_overlay: ['TRUE', 'TRUE shows the clock, date and weather over the screensaver'],
+  screensaver_shuffle: ['FALSE', 'TRUE shows the photos in random order; FALSE = newest first'],
   screensaver_paused_until: [
     '',
     'No screensaver before this UTC time (Settings Pause); blank = not paused',

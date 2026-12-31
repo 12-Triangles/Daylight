@@ -199,6 +199,8 @@ test('rules: a paired board needs the PIN claim to file settings edits', async (
   expect((await write(t, 'screensaver_enabled', 'FALSE')).status).toBe(200);
   expect((await write(t, 'screensaver_overlay', 'maybe')).status).toBe(403);
   expect((await write(t, 'screensaver_paused_until', '2026-11-18T21:30:00.000Z')).status).toBe(200);
+  expect((await write(t, 'screensaver_shuffle', 'TRUE')).status).toBe(200);
+  expect((await write(t, 'screensaver_shuffle', 'random')).status).toBe(403);
   expect((await write(t, 'screensaver_paused_until', 'tonight')).status).toBe(403);
 });
 
@@ -233,10 +235,15 @@ test('the screensaver minutes stepper, switches and Test button', async ({ page 
   );
   await overlay.click();
   await expect(overlay).toHaveAttribute('aria-checked', 'false');
+  const shuffle = page.getByRole('switch', { name: /Shuffle photos/ });
+  await expect(shuffle).toHaveAttribute('aria-checked', 'false');
+  await shuffle.click();
+  await expect(shuffle).toHaveAttribute('aria-checked', 'true');
   await expect.poll(edits).toEqual(
     expect.arrayContaining([
       { target: 'settings', key: 'screensaver_minutes', value: '11', writeState: 'pending' },
       { target: 'settings', key: 'screensaver_overlay', value: 'FALSE', writeState: 'pending' },
+      { target: 'settings', key: 'screensaver_shuffle', value: 'TRUE', writeState: 'pending' },
     ]),
   );
 

@@ -1,21 +1,26 @@
 <script module lang="ts">
   /** Slideshow position, kept across wakes so a busy day still reaches the older photos. */
   let pos = 0;
+  /** The same for Shuffle: the photos still to come, and the last one shown. */
+  let deck: Deck | null = null;
+  let last: string | undefined;
 </script>
 
 <script lang="ts">
   import { onDestroy } from 'svelte';
-  import { nextPage, PAGE_EVERY_MS, type Page } from '../../app/saver-logic';
+  import { deal, nextPage, PAGE_EVERY_MS, type Deck, type Page } from '../../app/saver-logic';
 
   interface Props {
     /** `width`/`height`, when the list has them, spare decoding a portrait photo to learn it
      *  can't be paired. */
     photos: readonly { id: string; url: string; width?: number; height?: number }[];
+    /** Random order instead of the list's. */
+    shuffle?: boolean;
     /** Each page as it shows, so the overlay's rays can count down to the next. */
     onturn?: () => void;
   }
 
-  let { photos, onturn }: Props = $props();
+  let { photos, shuffle = false, onturn }: Props = $props();
 
   /** A page as shown, holding the very image elements that were decoded for it, so what fades
    *  in is already decoded and nothing else keeps a bitmap alive. */
@@ -50,13 +55,37 @@
   const same = (a: Page, b: Page) =>
     a.photos.length === b.photos.length && a.photos.every((p, k) => p.i === b.photos[k]?.i);
 
+  /** The next page in random order; its photo indexes are into `photos`, like nextPage's. */
+  async function shuffledPage(): Promise<Page | null> {
+    const ids = photos.map((p) => p.id);
+    const d = (deck = deal(deck, ids, last));
+    const at = d.ids.map((id) => ids.indexOf(id));
+    const page = await nextPage(
+      at.length,
+      0,
+      (k) => load(at[k] ?? -1),
+      (k) => hint(at[k] ?? -1),
+    );
+    const first = page?.photos[0];
+    if (gone || !page || !first) return null;
+    const used = first.i + page.photos.length; // photos that couldn't load are used up too
+    last = d.ids[used - 1];
+    deck = { of: d.of, ids: d.ids.slice(used) };
+    return { ...page, photos: page.photos.map((p) => ({ ...p, i: at[p.i] ?? -1 })) };
+  }
+
   async function turn() {
     const len = photos.length;
     decoded = [];
-    const page = len ? await nextPage(len, pos % len, load, hint) : null;
+    const inOrder = !shuffle;
+    const page = !len
+      ? null
+      : inOrder
+        ? await nextPage(len, pos % len, load, hint)
+        : await shuffledPage();
     if (gone) return;
     if (page) {
-      pos = page.next;
+      if (inOrder) pos = page.next;
       // One page holding every photo (say, two landscapes): leave it up, no fade to itself,
       // and no countdown to a turn that never comes.
       if (!cur || !same(cur.page, page)) {

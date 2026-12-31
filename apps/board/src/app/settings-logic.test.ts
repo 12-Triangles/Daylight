@@ -135,6 +135,7 @@ describe('saverChoice', () => {
       minutes: 2,
       enabled: true,
       overlay: true,
+      shuffle: false,
       pausedUntil: 0,
     });
     expect(
@@ -142,6 +143,14 @@ describe('saverChoice', () => {
         edit({ key: 'screensaver_minutes', value: '0', at: '2026-11-15T10:00:00Z' }),
       ]),
     ).toMatchObject({ minutes: 0 });
+  });
+
+  it('shuffles when synced on; a pending edit wins and shows as pending', () => {
+    expect(saverChoice({ screensaverShuffle: true }, []).shuffle).toBe(true);
+    const v = settingsView({ screensaverShuffle: true }, members, [
+      edit({ key: 'screensaver_shuffle', value: 'FALSE', at: '2026-11-15T10:00:00Z' }),
+    ]);
+    expect([v.saverShuffle, v.pending.saverShuffle]).toEqual([false, true]);
   });
 });
 

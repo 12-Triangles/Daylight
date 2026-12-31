@@ -492,7 +492,11 @@
           }}
         >
           {#snippet media()}
-            <ScreensaverMedia {photos} onturn={() => (saverTurn = (saverTurn ?? 0) + 1)} />
+            <ScreensaverMedia
+              {photos}
+              shuffle={choice.shuffle}
+              onturn={() => (saverTurn = (saverTurn ?? 0) + 1)}
+            />
           {/snippet}
           {#snippet overlay()}
             {#if choice.overlay}

@@ -78,6 +78,14 @@ export const SETTINGS_KEYS = {
     ok: ['TRUE'],
     bad: ['true'],
   },
+  // blank = the board's default, off (newest first)
+  screensaver_shuffle: {
+    value: z.enum(['TRUE', 'FALSE']),
+    field: 'screensaverShuffle',
+    cell: bool,
+    ok: ['TRUE', 'FALSE'],
+    bad: ['random'],
+  },
   screensaver_paused_until: {
     value: datetime, // a past instant ends the pause ("Resume now")
     field: 'screensaverPausedUntil',

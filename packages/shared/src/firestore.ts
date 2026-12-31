@@ -100,6 +100,8 @@ export const boardSettingsDoc = z
     screensaverEnabled: z.boolean().optional(),
     /** Clock, date and weather over the screensaver (T-46); missing = on. */
     screensaverOverlay: z.boolean().optional(),
+    /** Photos in random order; missing = off, newest first. */
+    screensaverShuffle: z.boolean().optional(),
     /** No screensaver before this UTC instant (T-46 pause); missing or past = not paused. */
     screensaverPausedUntil: datetime.optional(),
     weatherLocation: z.object({ lat: z.number(), lon: z.number(), label: z.string() }),

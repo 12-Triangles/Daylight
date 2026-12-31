@@ -294,6 +294,7 @@ export const BOARD_SETTINGS_KEYS = [
   'screensaver_minutes',
   'screensaver_enabled',
   'screensaver_overlay',
+  'screensaver_shuffle',
   'screensaver_paused_until',
   'weather_location',
   'theme',

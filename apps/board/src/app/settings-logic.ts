@@ -65,6 +65,7 @@ export interface SettingsView {
   saverMinutes: number;
   saverEnabled: boolean;
   saverOverlay: boolean;
+  saverShuffle: boolean;
   /** Epoch ms the pause ends; at or before now = not paused. */
   pausedUntil: number;
   people: (Pick<Member, 'memberId' | 'name' | 'color'> & { pending: boolean })[];
@@ -75,6 +76,7 @@ export interface SettingsView {
     saverMinutes: boolean;
     saverEnabled: boolean;
     saverOverlay: boolean;
+    saverShuffle: boolean;
     pausedUntil: boolean;
   };
 }
@@ -88,6 +90,8 @@ export interface SaverChoice {
   enabled: boolean;
   /** Clock, date and weather over the screensaver. */
   overlay: boolean;
+  /** Photos in random order instead of newest first. */
+  shuffle: boolean;
   /** Epoch ms; 0 = not paused. */
   pausedUntil: number;
 }
@@ -102,6 +106,7 @@ export function saverChoice(
   return {
     enabled: s.screensaverEnabled ?? true,
     overlay: s.screensaverOverlay ?? true,
+    shuffle: s.screensaverShuffle ?? false,
     pausedUntil: (s.screensaverPausedUntil && Date.parse(s.screensaverPausedUntil)) || 0,
     minutes: s.screensaverMinutes ?? DEFAULT_SAVER_MINUTES,
   };
@@ -164,6 +169,7 @@ export function settingsView(
     saverMinutes: saver.minutes,
     saverEnabled: saver.enabled,
     saverOverlay: saver.overlay,
+    saverShuffle: saver.shuffle,
     pausedUntil: saver.pausedUntil,
     people: [...members]
       .sort((a, b) => a.sort - b.sort)
@@ -178,6 +184,7 @@ export function settingsView(
       saverMinutes: p.has('screensaver_minutes'),
       saverEnabled: p.has('screensaver_enabled'),
       saverOverlay: p.has('screensaver_overlay'),
+      saverShuffle: p.has('screensaver_shuffle'),
       pausedUntil: p.has('screensaver_paused_until'),
     },
   };

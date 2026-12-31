@@ -30,7 +30,10 @@
     setColor: (memberId: string, color: string, current: string) => void;
     stepSleep: (end: 'start' | 'end', minutes: number) => void;
     pause: (value?: (typeof PAUSES)[number]) => void;
-    setFlag: (key: 'screensaver_enabled' | 'screensaver_overlay', on: boolean) => void;
+    setFlag: (
+      key: 'screensaver_enabled' | 'screensaver_overlay' | 'screensaver_shuffle',
+      on: boolean,
+    ) => void;
     stepMinutes: (delta: number) => void;
     setWeekStart: (day: 'sun' | 'mon') => void;
     onweather: (field: HTMLInputElement) => void;
@@ -235,6 +238,17 @@
       checked={view.saverOverlay}
       aria-labelledby="saver-overlay-label"
       onchange={(on) => setFlag('screensaver_overlay', on)}
+    />
+  </FieldRow>
+  <FieldRow element="div">
+    <span class="set-label" id="saver-shuffle-label"
+      >Shuffle photos
+      {@render status('screensaver_shuffle', view.pending.saverShuffle)}</span
+    >
+    <Switch
+      checked={view.saverShuffle}
+      aria-labelledby="saver-shuffle-label"
+      onchange={(on) => setFlag('screensaver_shuffle', on)}
     />
   </FieldRow>
   {#if layout === 'board'}

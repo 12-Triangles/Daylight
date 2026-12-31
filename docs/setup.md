@@ -86,6 +86,9 @@ An approved adult can add and delete photos from **Settings → Screensaver phot
 on their phone. Select **Photos** as the display’s screensaver. The local demo uses
 Firebase Storage emulation and skips TinyPNG.
 
+Photos show newest first. Turn on **Settings → Shuffle photos** to show them in random
+order instead; every photo still appears once before any repeats.
+
 When upgrading from a Drive-based screensaver, re-upload the photos you want in the
 new album from phone Settings. The new album uses Firebase Storage. The upgrade
 does not copy or delete the original images in Drive. Review any Firebase deploy
